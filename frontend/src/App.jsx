@@ -8,11 +8,9 @@ import OverviewPage from './pages/OverviewPage';
 import LiveCameraPage from './pages/LiveCameraPage';
 import VideoUploadPage from './pages/VideoUploadPage';
 import PhotoDetectPage from './pages/PhotoDetectPage';
-import RealTimeCountingPage from './pages/RealTimeCountingPage';
 import ReportsPage from './pages/ReportsPage';
 import AuditLogsPage from './pages/AuditLogsPage';
 import AccountPage from './pages/AccountPage';
-import SettingsPage from './pages/SettingsPage';
 
 const SAVED_BOUNDARY_KEY = 'fruitvision_boundary_v1';
 
@@ -232,32 +230,9 @@ export default function App() {
               />
             }
           />
-          <Route
-            path="/counting"
-            element={
-              <RealTimeCountingPage
-                liveStats={liveStats}
-                liveFrame={liveFrame}
-                onBoundaryChange={handleBoundaryChange}
-                onBoundarySave={handleBoundarySave}
-              />
-            }
-          />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/audit-logs" element={<AuditLogsPage user={user} />} />
           <Route path="/account" element={<AccountPage user={user} onUserUpdated={setUser} />} />
-          <Route
-            path="/settings"
-            element={
-              <SettingsPage
-                cameraStatus={cameraStatus}
-                refreshCameraStatus={refreshCameraStatus}
-                liveStats={liveStats}
-                onBoundaryChange={handleBoundaryChange}
-                onBoundarySave={handleBoundarySave}
-              />
-            }
-          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>

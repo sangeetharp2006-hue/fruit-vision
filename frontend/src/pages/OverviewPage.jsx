@@ -4,8 +4,6 @@ import {
   Activity,
   BarChart3,
   Camera,
-  CheckCircle2,
-  Cpu,
   FileVideo,
   Image as ImageIcon,
   Layers,
@@ -75,16 +73,6 @@ export default function OverviewPage({ liveStats, cameraStatus }) {
     Counted: row.total_counted,
     Sessions: row.sessions_count,
   }));
-
-  const sysHealth = overview?.system_health || {
-    status: 'healthy',
-    pipeline_status: liveStats?.status || 'idle',
-    model_name: 'yolov8n-seg.pt',
-    model_loaded: false,
-    device: 'cpu',
-    conf_threshold: 0.2,
-    iou_threshold: 0.45,
-  };
 
   const camState = overview?.camera_status || cameraStatus || { connected: false, status: 'disconnected' };
   const recentActivities = overview?.recent_activities || [];
@@ -261,90 +249,44 @@ export default function OverviewPage({ liveStats, cameraStatus }) {
         </div>
       </div>
 
-      <div className="grid-2">
-        <div className="card">
-          <div className="card-title" style={{ justifyContent: 'space-between' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Camera size={18} color="#2563EB" />
-              Camera Connection Status
-            </span>
-            <StatusBadge
-              status={camState.connected ? 'connected' : 'disconnected'}
-              label={camState.connected ? 'Connected' : 'Disconnected'}
-            />
+      <div className="card">
+        <div className="card-title" style={{ justifyContent: 'space-between' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Camera size={18} color="#2563EB" />
+            Camera Connection Status
+          </span>
+          <StatusBadge
+            status={camState.connected ? 'connected' : 'disconnected'}
+            label={camState.connected ? 'Connected' : 'Disconnected'}
+          />
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem', fontSize: '0.84rem' }}>
+          <div style={{ padding: '0.65rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>ACTIVE SOURCE</div>
+            <div style={{ fontWeight: 700, marginTop: '0.15rem' }}>{camState.label || 'No Camera Connected'}</div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem', fontSize: '0.84rem' }}>
-            <div style={{ padding: '0.65rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>ACTIVE SOURCE</div>
-              <div style={{ fontWeight: 700, marginTop: '0.15rem' }}>{camState.label || 'No Camera Connected'}</div>
+          <div style={{ padding: '0.65rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>STREAM SPECS</div>
+            <div className="mono" style={{ fontWeight: 700, marginTop: '0.15rem' }}>
+              {camState.connected ? `${camState.width}x${camState.height} @ ${camState.fps} FPS` : 'Standby'}
             </div>
-            <div style={{ padding: '0.65rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>STREAM SPECS</div>
-              <div className="mono" style={{ fontWeight: 700, marginTop: '0.15rem' }}>
-                {camState.connected ? `${camState.width}x${camState.height} @ ${camState.fps} FPS` : 'Standby'}
-              </div>
-            </div>
-          </div>
-          <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-              {camState.locked_by_session ? `Locked by session ${String(camState.locked_by_session).slice(0, 8)}` : 'Ready for assignment'}
-            </span>
-            <Link to="/live" className="btn btn-outline" style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}>
-              Manage Camera
-            </Link>
           </div>
         </div>
-
-        <div className="card">
-          <div className="card-title" style={{ justifyContent: 'space-between' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Cpu size={18} color="#16A34A" />
-              System Health Status
-            </span>
-            <StatusBadge
-              status={sysHealth.status === 'healthy' ? 'online' : 'error'}
-              label={sysHealth.status === 'healthy' ? 'Operational' : 'Degraded'}
-            />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.65rem', fontSize: '0.82rem' }}>
-            <div style={{ padding: '0.6rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>MODEL ENGINE</div>
-              <div className="mono" style={{ fontWeight: 700, marginTop: '0.15rem' }}>{sysHealth.model_name}</div>
-            </div>
-            <div style={{ padding: '0.6rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>COMPUTE DEVICE</div>
-              <div className="mono" style={{ fontWeight: 700, marginTop: '0.15rem', textTransform: 'uppercase' }}>
-                {sysHealth.device}
-              </div>
-            </div>
-            <div style={{ padding: '0.6rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>THRESHOLDS</div>
-              <div className="mono" style={{ fontWeight: 700, marginTop: '0.15rem' }}>
-                Conf {sysHealth.conf_threshold} · IoU {sysHealth.iou_threshold}
-              </div>
-            </div>
-          </div>
-          <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-              <CheckCircle2 size={14} color="#16A34A" /> Pipeline state: <strong>{sysHealth.pipeline_status}</strong>
-            </span>
-            <Link to="/settings" className="btn btn-outline" style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}>
-              Tune Settings
-            </Link>
-          </div>
+        <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            {camState.locked_by_session ? `Locked by session ${String(camState.locked_by_session).slice(0, 8)}` : 'Ready for assignment'}
+          </span>
+          <Link to="/live" className="btn btn-outline" style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}>
+            Manage Camera
+          </Link>
         </div>
       </div>
 
       <div className="grid-2">
         <div className="card">
-          <div className="card-title" style={{ justifyContent: 'space-between' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-              <ShieldCheck size={18} color="#2563EB" />
-              Recent Processing Activities
-            </span>
-            <Link to="/counting" style={{ fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: 600 }}>
-              Real-Time View →
-            </Link>
+          <div className="card-title">
+            <ShieldCheck size={18} color="#2563EB" />
+            Recent Processing Activities
           </div>
           <div className="table-wrap">
             <table>

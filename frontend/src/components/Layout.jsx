@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-  Activity,
   BarChart3,
   Camera,
   ChevronLeft,
@@ -14,7 +13,6 @@ import {
   Menu,
   ScanEye,
   Server,
-  Settings2,
   ShieldCheck,
   User,
   UserCircle,
@@ -27,14 +25,12 @@ const PRIMARY_NAV = [
   { to: '/live', label: 'Live Camera', icon: Camera },
   { to: '/video', label: 'Video Processing', icon: FileVideo },
   { to: '/photo', label: 'Photo Processing', icon: ImageIcon },
-  { to: '/counting', label: 'Real-Time Counting', icon: Activity },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/audit-logs', label: 'Audit Logs', icon: ShieldCheck },
 ];
 
 const SYSTEM_NAV = [
   { to: '/account', label: 'Account / Profile', icon: UserCircle },
-  { to: '/settings', label: 'Settings', icon: Settings2 },
 ];
 
 const PAGE_TITLES = {
@@ -43,11 +39,9 @@ const PAGE_TITLES = {
   '/video': 'Video Processing',
   '/upload': 'Video Processing',
   '/photo': 'Photo Processing',
-  '/counting': 'Real-Time Counting & Boundary Control',
   '/reports': 'Production Analytics & Reports',
   '/audit-logs': 'Audit Logs & Activity History',
   '/account': 'Account & Profile',
-  '/settings': 'System & Detection Settings',
 };
 
 export default function Layout({ children, liveStats, cameraStatus, backendOnline, user, onLogout }) {
