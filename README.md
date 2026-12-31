@@ -110,10 +110,31 @@ npm run dev
 Open **`http://localhost:5173`** in your browser. Vite proxies `/api/*` and `/ws/*` to `http://127.0.0.1:8000`.
 
 ### Production Single-Server Mode (Optional)
-Build the React app once (`cd frontend && npm run build`), then run only `uvicorn main:app --host 0.0.0.0 --port 8000` from `backend/` and open `http://localhost:8000`.
+Build the React app once (`cd frontend && npm run build`), then run only `uvicorn main:app --app-dir backend --host 0.0.0.0 --port 8000` and open `http://localhost:8000`.
 
 ### 3. Run Automated Tests
 ```powershell
 cd backend
 .venv\Scripts\pytest.exe -v tests/test_pipeline.py
+```
+
+---
+
+## Cloud Deployment (Docker + Render + Neon PostgreSQL)
+
+The repository includes a multi-stage [`Dockerfile`](./Dockerfile), [`.dockerignore`](./.dockerignore), and Render Blueprint [`render.yaml`](./render.yaml) that builds the React frontend and serves it directly from FastAPI + Uvicorn in a single container.
+
+### 1-Click Render Blueprint Deploy
+1. Go to **[Render Blueprints](https://dashboard.render.com/blueprint/new)** and connect `https://github.com/sangeetharp2006-hue/fruit-vision`.
+2. Render automatically reads `render.yaml` and prompts for `DATABASE_URL`:
+   - Paste your **Neon PostgreSQL pooled connection string** (`postgresql://...?sslmode=require`).
+   - `FRUITVISION_AUTH_SECRET` is auto-generated securely by Render.
+3. Click **Apply** to build the Docker image and start the service (verified via `GET /api/health`).
+
+> **Note on Instance Memory**: Render's Free tier (`512 MB` RAM) works for dashboard analytics, auth, reports, and lightweight inference; upgrade the Render service plan to **Starter (`512 MB`+) / Standard (`2 GB`)** for sustained YOLOv8 video/photo segmentation under concurrent traffic.
+
+### Local Docker Verification
+```bash
+docker build -t fruitvision .
+docker run -p 8000:8000 --env-file backend/.env fruitvision
 ```
